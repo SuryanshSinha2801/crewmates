@@ -80,6 +80,40 @@ npm run dev                  # http://localhost:3000
 6. **Deploy.** Import this repo on [Vercel](https://vercel.com/new), add the same two env vars, deploy,
    then add the Vercel URL to steps 2 and 4.
 
+### Public link through a tunnel (round 1, instead of Vercel)
+
+The app runs on one laptop and an Oracle Cloud VM (or any tunnel) gives it a public HTTPS address.
+Supabase stays the same.
+
+1. On the laptop, run the production build (faster than `npm run dev`, and dev mode blocks
+   requests from other domains):
+   ```bash
+   npm run build
+   npm start            # serves on http://localhost:3000
+   ```
+2. Point the tunnel at `localhost:3000` over **HTTPS** (Google sign-in needs it). For an Oracle VM
+   with nginx, forward the port from the laptop and let nginx terminate TLS:
+   ```bash
+   ssh -N -R 3000:localhost:3000 <user>@<vm-public-ip>
+   ```
+   ```nginx
+   location / {
+     proxy_pass http://127.0.0.1:3000;
+     proxy_http_version 1.1;
+     proxy_set_header Host $host;
+     proxy_set_header X-Forwarded-Host $host;
+     proxy_set_header X-Forwarded-Proto https;
+     proxy_set_header Upgrade $http_upgrade;
+     proxy_set_header Connection "upgrade";
+   }
+   ```
+3. In Supabase → Authentication → URL Configuration, add `https://<tunnel-host>/**` to Redirect URLs.
+   Google needs no change: it always redirects to Supabase, not to the app.
+4. The laptop has to stay awake and online during the demo. If the tunnel address changes,
+   update step 3.
+
+The app reads `X-Forwarded-Host`, so sign-in redirects go back to the tunnel address, not `localhost`.
+
 ### Allowed email domains
 
 Only VIT student accounts (`@vitstudent.ac.in`) can sign in; staff addresses (`@vit.ac.in`) are not allowed.
