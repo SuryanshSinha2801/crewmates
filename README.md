@@ -3,7 +3,8 @@
 A web app where VIT students find projects to join and teammates to build with.
 Built for the internal hackathon, campus innovation track.
 
-> Status: planning. The app has not been scaffolded yet. See [architecture.md](architecture.md) for the full design.
+> Status: MVP code in place (sign-in, profiles, ranked feed, join requests, live chat). Needs a Supabase
+> project to run; see [Getting started](#getting-started). Full design in [architecture.md](architecture.md).
 
 ## The problem
 
@@ -22,7 +23,7 @@ chat inside the app.
 
 | Feature | What the user can do |
 | --- | --- |
-| VIT-only sign-in | Sign in with Google. Accounts without a VIT email are rejected. |
+| VIT-only sign-in | Sign in with Google. Only `@vitstudent.ac.in` accounts are accepted; everything else is rejected. |
 | Profile and preferences | Add branch, year, skills, interests, availability and the kinds of project they want. |
 | Post a project | Post their own project idea: title, description, skills needed, category, team size. The student who posts it owns its group. |
 | Ranked feed | See open projects sorted by match score, with the matching skills highlighted. |
@@ -44,29 +45,66 @@ chat inside the app.
 | Frontend and server code | [Next.js](https://nextjs.org) (App Router, TypeScript, Tailwind CSS) |
 | Hosting | [Vercel](https://vercel.com) (public link, redeploys on every push) |
 | Database | [Supabase](https://supabase.com) Postgres with row level security |
-| Sign-in | Supabase Auth with the Google provider, restricted to VIT emails |
+| Sign-in | Supabase Auth with the Google provider, restricted to `@vitstudent.ac.in` |
 | Live chat | Supabase Realtime |
 
 ## Getting started
 
-The code is not in the repository yet. Once it is, local setup will be:
+### Run it locally (every teammate)
 
 ```bash
 git clone https://github.com/SuryanshSinha2801/vit-collab.git
 cd vit-collab
 npm install
-cp .env.example .env.local   # add the Supabase URL and anon key
+cp .env.example .env.local   # paste the Supabase URL and publishable key (ask whoever set up Supabase)
 npm run dev                  # http://localhost:3000
 ```
 
-### One-time setup (one person does this)
+### One-time setup (one person does this, about 15 minutes)
 
-- [ ] Create a free Supabase project and run the schema script
-- [ ] Create a Google OAuth client in Google Cloud Console, with the Supabase callback URL as the redirect
-- [ ] Turn on the Google provider in Supabase with that client ID and secret
-- [ ] Connect this repository to Vercel
-- [ ] Add the Supabase URL and anon key to Vercel and to each teammate's `.env.local`
-- [ ] Add the Vercel URL to Supabase's allowed redirect URLs
+1. **Supabase project.** Create a free project at [supabase.com](https://supabase.com) (region: Mumbai).
+   In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/seed.sql`](supabase/seed.sql)
+   for demo projects.
+2. **Google OAuth client.** In [Google Cloud Console](https://console.cloud.google.com) → APIs & Services:
+   - OAuth consent screen: type **External**, fill in the app name and support email.
+   - Credentials → Create credentials → OAuth client ID → **Web application**.
+   - Authorized JavaScript origins: `http://localhost:3000` (add the Vercel URL later).
+   - Authorized redirect URI: `https://<your-project-ref>.supabase.co/auth/v1/callback`
+     (copy it from Supabase → Authentication → Sign In / Providers → Google).
+3. **Turn on Google in Supabase.** Authentication → Sign In / Providers → Google: enable it and paste the
+   client ID and secret.
+4. **Redirect URLs.** Authentication → URL Configuration: Site URL `http://localhost:3000`; add
+   `http://localhost:3000/**` and later `https://<your-app>.vercel.app/**` to Redirect URLs.
+5. **Keys.** Project Settings → API: copy the project URL and publishable key into `.env.local`
+   and share them with the team.
+6. **Deploy.** Import this repo on [Vercel](https://vercel.com/new), add the same two env vars, deploy,
+   then add the Vercel URL to steps 2 and 4.
+
+### Allowed email domains
+
+Only VIT student accounts (`@vitstudent.ac.in`) can sign in; staff addresses (`@vit.ac.in`) are not allowed.
+The allowed domains live in the `allowed_email_domains` table.
+To let a judge or tester sign in with another domain, run in SQL Editor:
+
+```sql
+insert into allowed_email_domains (domain) values ('gmail.com');   -- remove it again after the demo
+```
+
+## Project structure
+
+| Path | What's there |
+| --- | --- |
+| `app/login`, `app/auth/callback` | Google sign-in and the VIT email check |
+| `app/page.tsx` | Ranked project feed |
+| `app/profile/edit`, `app/profile/[id]` | Onboarding / profile form, profile page |
+| `app/projects/new` | Post a project |
+| `app/projects/[id]` | Project page: join requests, team, live chat (`chat.tsx`) |
+| `app/my` | Projects I posted, teams I'm on, my requests |
+| `lib/constants.ts` | Skill, interest and category lists used for matching |
+| `lib/supabase/` | Supabase clients for server and browser |
+| `proxy.ts` | Refreshes the session and sends signed-out visitors to `/login` |
+| `supabase/schema.sql` | Tables, row level security, triggers, ranking function |
+| `supabase/seed.sql` | Demo students and projects |
 
 ## Build plan
 
@@ -82,7 +120,6 @@ Phases 3 and 4 can run in parallel once the database is set up.
 
 ## Open questions
 
-- Which email domains count as VIT? Assumed `@vitstudent.ac.in` (students) and `@vit.ac.in` (staff).
 - Final app name. "VIT Collab" is a placeholder.
 - Should private one-to-one messages be in the MVP?
 - How is bad content handled: report button only, or an admin view as well?

@@ -110,9 +110,11 @@ score = 3·S + 2·I + 2·C + R
 Only VIT emails get in, and the database itself enforces who can see what. The UI hiding a button
 is never the only protection.
 
-- **VIT-only sign-in, checked twice.** The Google sign-in screen is limited to the VIT domain, but that
-  alone can be bypassed. A database trigger rejects any new account whose email is not in an allowed
-  VIT domain, and the app's sign-in callback checks again and signs the user out with a clear message.
+- **VIT student sign-in only, checked twice.** Only `@vitstudent.ac.in` accounts are accepted; staff
+  (`@vit.ac.in`) and personal accounts are not. The Google sign-in screen hints at that domain, but a hint
+  can be bypassed. A database trigger rejects any new account whose domain is not in
+  `allowed_email_domains`, and the app's sign-in callback checks again and signs the user out with a
+  clear message.
 - **Row level security on every table.**
     - `profiles`: any signed-in student can read; only you can edit your own.
     - `projects`: any signed-in student can read; only the owner can edit or delete.
