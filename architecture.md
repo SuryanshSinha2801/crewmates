@@ -1,6 +1,6 @@
 # Architecture
 
-VIT Collab is one Next.js site on Vercel backed by one Supabase project. Supabase provides the database,
+Crewmates is one Next.js site on Vercel backed by one Supabase project. Supabase provides the database,
 sign-in and live chat, so there is no separate server to run. Both have free tiers that cover a hackathon.
 
 ## System overview

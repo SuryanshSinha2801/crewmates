@@ -4,7 +4,7 @@ import { requireProfile } from "@/lib/auth";
 import type { Project, RequestStatus } from "@/lib/types";
 import { Card, PageShell, StatusBadge, buttonClass } from "@/components/ui";
 
-export const metadata: Metadata = { title: "My projects · VIT Collab" };
+export const metadata: Metadata = { title: "My projects · Crewmates" };
 
 type OwnedProject = Project & { join_requests: { status: RequestStatus }[] };
 type Joined = { project: Project };

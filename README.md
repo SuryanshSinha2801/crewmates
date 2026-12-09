@@ -1,4 +1,4 @@
-# VIT Collab
+# Crewmates
 
 A web app where VIT students find projects to join and teammates to build with.
 Built for the internal hackathon, campus innovation track.
@@ -53,8 +53,8 @@ chat inside the app.
 ### Run it locally (every teammate)
 
 ```bash
-git clone https://github.com/SuryanshSinha2801/vit-collab.git
-cd vit-collab
+git clone https://github.com/SuryanshSinha2801/crewmates.git
+cd crewmates
 npm install
 cp .env.example .env.local   # paste the Supabase URL and publishable key (ask whoever set up Supabase)
 npm run dev                  # http://localhost:3000
@@ -154,6 +154,5 @@ Phases 3 and 4 can run in parallel once the database is set up.
 
 ## Open questions
 
-- Final app name. "VIT Collab" is a placeholder.
 - Should private one-to-one messages be in the MVP?
 - How is bad content handled: report button only, or an admin view as well?

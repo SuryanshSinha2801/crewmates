@@ -1,4 +1,4 @@
--- VIT Collab database schema
+-- Crewmates database schema
 -- Run this once in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
 -- It is safe to re-run on an empty project; it does not drop existing data.
 

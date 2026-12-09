@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "VIT Collab",
+  title: "Crewmates",
   description: "Find VIT projects to join and teammates to build with.",
 };
 
@@ -38,7 +38,7 @@ async function Header() {
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
       <nav className="mx-auto flex max-w-5xl items-center gap-1 px-4 py-3 text-sm sm:gap-4">
         <Link href="/" className="mr-auto text-lg font-bold tracking-tight text-slate-900">
-          VIT <span className="text-indigo-600">Collab</span>
+          Crew<span className="text-indigo-600">mates</span>
         </Link>
         <Link href="/" className="rounded-md px-2 py-1 text-slate-600 hover:bg-slate-100 hover:text-slate-900">
           Feed

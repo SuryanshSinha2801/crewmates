@@ -5,7 +5,7 @@ import { TagPicker } from "@/components/tags";
 import { Card, Field, Notice, PageShell, buttonClass, inputClass } from "@/components/ui";
 import { updateProfile } from "./actions";
 
-export const metadata: Metadata = { title: "Your profile · VIT Collab" };
+export const metadata: Metadata = { title: "Your profile · Crewmates" };
 
 export default async function EditProfilePage({
   searchParams,

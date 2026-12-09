@@ -1,33 +1,33 @@
--- Demo data for VIT Collab: 6 demo students and 12 projects, so the feed has
+-- Demo data for Crewmates: 6 demo students and 12 projects, so the feed has
 -- something to rank on the first sign-in. Run AFTER schema.sql, in the SQL Editor.
 --
--- Demo students use the reserved domain seed.vitcollab.test, which no real
+-- Demo students use the reserved domain seed.crewmates.test, which no real
 -- inbox can use, so nobody can sign in as them. The domain is allowed only
 -- while this script runs.
 --
 -- To remove the demo data later:
---   delete from auth.users where email like '%@seed.vitcollab.test';
+--   delete from auth.users where email like '%@seed.crewmates.test';
 
-insert into public.allowed_email_domains (domain) values ('seed.vitcollab.test')
+insert into public.allowed_email_domains (domain) values ('seed.crewmates.test')
 on conflict do nothing;
 
 insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
 values
   ('00000000-0000-4000-a000-000000000001', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'aarav@seed.vitcollab.test',  '{"full_name": "Aarav Mehta"}',  now(), now()),
+   'aarav@seed.crewmates.test',  '{"full_name": "Aarav Mehta"}',  now(), now()),
   ('00000000-0000-4000-a000-000000000002', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'ishita@seed.vitcollab.test', '{"full_name": "Ishita Rao"}',   now(), now()),
+   'ishita@seed.crewmates.test', '{"full_name": "Ishita Rao"}',   now(), now()),
   ('00000000-0000-4000-a000-000000000003', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'kabir@seed.vitcollab.test',  '{"full_name": "Kabir Singh"}',  now(), now()),
+   'kabir@seed.crewmates.test',  '{"full_name": "Kabir Singh"}',  now(), now()),
   ('00000000-0000-4000-a000-000000000004', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'meera@seed.vitcollab.test',  '{"full_name": "Meera Nair"}',   now(), now()),
+   'meera@seed.crewmates.test',  '{"full_name": "Meera Nair"}',   now(), now()),
   ('00000000-0000-4000-a000-000000000005', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'rohan@seed.vitcollab.test',  '{"full_name": "Rohan Das"}',    now(), now()),
+   'rohan@seed.crewmates.test',  '{"full_name": "Rohan Das"}',    now(), now()),
   ('00000000-0000-4000-a000-000000000006', '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-   'tanvi@seed.vitcollab.test',  '{"full_name": "Tanvi Kulkarni"}', now(), now())
+   'tanvi@seed.crewmates.test',  '{"full_name": "Tanvi Kulkarni"}', now(), now())
 on conflict (id) do nothing;
 
-delete from public.allowed_email_domains where domain = 'seed.vitcollab.test';
+delete from public.allowed_email_domains where domain = 'seed.crewmates.test';
 
 -- Fill in the demo profiles (the sign-up trigger created the rows).
 update public.profiles p set

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { GoogleButton } from "./google-button";
 
-export const metadata: Metadata = { title: "Sign in · VIT Collab" };
+export const metadata: Metadata = { title: "Sign in · Crewmates" };
 
 const ERRORS: Record<string, string> = {
   not_vit: "Only VIT student emails can sign in. Use your @vitstudent.ac.in Google account.",
@@ -21,7 +21,7 @@ export default async function LoginPage({
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-16">
       <div className="mb-8 text-center">
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-          VIT <span className="text-indigo-600">Collab</span>
+          Crew<span className="text-indigo-600">mates</span>
         </h1>
         <p className="mt-3 text-slate-600">
           Find projects to join and teammates to build with, from students across VIT.

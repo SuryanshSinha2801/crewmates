@@ -5,7 +5,7 @@ import { TagPicker } from "@/components/tags";
 import { Card, Field, Notice, PageShell, buttonClass, inputClass } from "@/components/ui";
 import { createProject } from "./actions";
 
-export const metadata: Metadata = { title: "Post a project · VIT Collab" };
+export const metadata: Metadata = { title: "Post a project · Crewmates" };
 
 export default async function NewProjectPage({
   searchParams,
