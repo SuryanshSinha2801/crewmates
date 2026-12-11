@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { requireProfile } from "@/lib/auth";
-import type { RankedProject } from "@/lib/types";
+import { getFeed, requireViewer } from "@/lib/api/queries";
+import type { RankedProject } from "@/lib/api";
 import { Tags } from "@/components/tags";
 import { Card, PageShell, StatusBadge, buttonClass, secondaryButtonClass } from "@/components/ui";
 
@@ -21,9 +21,14 @@ function matchLabel(p: RankedProject) {
 }
 
 export default async function FeedPage() {
-  const { supabase, profile } = await requireProfile();
-  const { data, error } = await supabase.rpc("ranked_projects");
-  const projects = (data ?? []) as RankedProject[];
+  const { profile } = await requireViewer();
+  let projects: RankedProject[] = [];
+  let error: Error | null = null;
+  try {
+    projects = await getFeed();
+  } catch (e) {
+    error = e as Error;
+  }
   const firstName = profile.full_name?.split(" ")[0] ?? "there";
 
   return (

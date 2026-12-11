@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { requireProfile } from "@/lib/auth";
+import { requireViewer } from "@/lib/api/queries";
 import { AVAILABILITY, BRANCHES, CATEGORIES, INTERESTS, SKILLS } from "@/lib/constants";
 import { TagPicker } from "@/components/tags";
 import { Card, Field, Notice, PageShell, buttonClass, inputClass } from "@/components/ui";
-import { updateProfile } from "./actions";
+import { submitProfile } from "./actions";
 
 export const metadata: Metadata = { title: "Your profile · Crewmates" };
 
@@ -13,7 +13,7 @@ export default async function EditProfilePage({
   searchParams: Promise<{ welcome?: string; error?: string }>;
 }) {
   const { welcome, error } = await searchParams;
-  const { profile } = await requireProfile({ requireOnboarded: false });
+  const { profile } = await requireViewer({ requireOnboarded: false });
   const isWelcome = welcome === "1" || !profile.onboarded;
 
   return (
@@ -30,7 +30,7 @@ export default async function EditProfilePage({
 
         {error && <Notice>{error}</Notice>}
 
-        <form action={updateProfile} className="space-y-6">
+        <form action={submitProfile} className="space-y-6">
           {isWelcome && <input type="hidden" name="welcome" value="1" />}
 
           <Card className="space-y-5">

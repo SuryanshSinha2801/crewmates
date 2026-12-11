@@ -1,39 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireProfile } from "@/lib/auth";
-import type { Project, RequestStatus } from "@/lib/types";
+import { getMyProjects, requireViewer } from "@/lib/api/queries";
 import { Card, PageShell, StatusBadge, buttonClass } from "@/components/ui";
 
 export const metadata: Metadata = { title: "My projects · Crewmates" };
 
-type OwnedProject = Project & { join_requests: { status: RequestStatus }[] };
-type Joined = { project: Project };
-type SentRequest = { id: string; status: RequestStatus; project: Pick<Project, "id" | "title"> };
-
 export default async function MyProjectsPage() {
-  const { supabase, profile } = await requireProfile();
-
-  const [{ data: owned }, { data: joined }, { data: sent }] = await Promise.all([
-    supabase
-      .from("projects")
-      .select("*, join_requests(status)")
-      .eq("owner_id", profile.id)
-      .order("created_at", { ascending: false })
-      .returns<OwnedProject[]>(),
-    supabase
-      .from("project_members")
-      .select("project:projects(*)")
-      .eq("user_id", profile.id)
-      .eq("role", "member")
-      .returns<Joined[]>(),
-    supabase
-      .from("join_requests")
-      .select("id, status, project:projects(id, title)")
-      .eq("user_id", profile.id)
-      .neq("status", "accepted")
-      .order("created_at", { ascending: false })
-      .returns<SentRequest[]>(),
-  ]);
+  await requireViewer();
+  const { owned, joined, requests: sent } = await getMyProjects();
 
   return (
     <PageShell>
@@ -49,7 +23,7 @@ export default async function MyProjectsPage() {
           {owned && owned.length > 0 ? (
             <ul className="divide-y divide-slate-100">
               {owned.map((p) => {
-                const pending = p.join_requests.filter((r) => r.status === "pending").length;
+                const pending = p.pending_requests;
                 return (
                   <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
                     <Link href={`/projects/${p.id}`} className="font-medium text-indigo-700 hover:underline">
@@ -76,7 +50,7 @@ export default async function MyProjectsPage() {
           <h2 className="mb-3 font-semibold text-slate-900">Teams I&apos;m on</h2>
           {joined && joined.length > 0 ? (
             <ul className="divide-y divide-slate-100">
-              {joined.map(({ project: p }) => (
+              {joined.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-2 py-3">
                   <Link href={`/projects/${p.id}`} className="font-medium text-indigo-700 hover:underline">
                     {p.title}

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { requireProfile } from "@/lib/auth";
+import { requireViewer } from "@/lib/api/queries";
 import { CATEGORIES, INTERESTS, SKILLS } from "@/lib/constants";
 import { TagPicker } from "@/components/tags";
 import { Card, Field, Notice, PageShell, buttonClass, inputClass } from "@/components/ui";
-import { createProject } from "./actions";
+import { submitProject } from "./actions";
 
 export const metadata: Metadata = { title: "Post a project · Crewmates" };
 
@@ -13,7 +13,7 @@ export default async function NewProjectPage({
   searchParams: Promise<{ error?: string }>;
 }) {
   const { error } = await searchParams;
-  await requireProfile();
+  await requireViewer();
 
   return (
     <PageShell>
@@ -27,7 +27,7 @@ export default async function NewProjectPage({
 
         {error && <Notice>{error}</Notice>}
 
-        <form action={createProject} className="space-y-6">
+        <form action={submitProject} className="space-y-6">
           <Card className="space-y-5">
             <Field label="Title">
               <input

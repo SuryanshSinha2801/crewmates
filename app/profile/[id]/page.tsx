@@ -1,26 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireProfile } from "@/lib/auth";
-import type { Profile, Project } from "@/lib/types";
+import { getProfilePage, requireViewer } from "@/lib/api/queries";
 import { Avatar } from "@/components/avatar";
 import { Tags } from "@/components/tags";
 import { Card, PageShell, StatusBadge, secondaryButtonClass } from "@/components/ui";
 
 export default async function ProfilePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { supabase, profile: me } = await requireProfile();
-
-  const { data: person } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle<Profile>();
-  if (!person) notFound();
-
-  const { data: projects } = await supabase
-    .from("projects")
-    .select("*")
-    .eq("owner_id", id)
-    .order("created_at", { ascending: false })
-    .returns<Project[]>();
-
-  const isMe = me.id === person.id;
+  const { profile: me } = await requireViewer();
+  const data = await getProfilePage(id);
+  if (!data) notFound();
+  const { profile: person, projects, isMe } = data;
 
   return (
     <PageShell>

@@ -1,25 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { signInWithGoogle } from "@/lib/api/client";
 
 export function GoogleButton() {
   const [loading, setLoading] = useState(false);
 
   async function signIn() {
     setLoading(true);
-    const supabase = createClient();
-    await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-        queryParams: {
-          // Hint to Google to show VIT accounts; the real check is on the server.
-          hd: "vitstudent.ac.in",
-          prompt: "select_account",
-        },
-      },
-    });
+    await signInWithGoogle();
   }
 
   return (

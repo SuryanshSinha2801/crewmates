@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireProfile } from "@/lib/auth";
-import type { Member, Message, Profile, Project, ProfileSummary } from "@/lib/types";
+import { getProjectDetail, requireViewer } from "@/lib/api/queries";
 import { Avatar } from "@/components/avatar";
 import { Tags } from "@/components/tags";
 import { Card, Notice, PageShell, StatusBadge, buttonClass, inputClass, secondaryButtonClass } from "@/components/ui";
@@ -16,11 +15,6 @@ import {
   setStatus,
 } from "./actions";
 
-type ProjectWithOwner = Project & {
-  owner: Pick<Profile, "id" | "full_name" | "avatar_url" | "branch" | "year">;
-};
-type IncomingRequest = { id: string; message: string | null; created_at: string; user: ProfileSummary };
-
 export default async function ProjectPage({
   params,
   searchParams,
@@ -30,58 +24,20 @@ export default async function ProjectPage({
 }) {
   const { id } = await params;
   const { error, posted } = await searchParams;
-  const { supabase, profile: me } = await requireProfile();
+  const { profile: me } = await requireViewer();
 
-  const { data: project } = await supabase
-    .from("projects")
-    .select("*, owner:profiles(id, full_name, avatar_url, branch, year)")
-    .eq("id", id)
-    .maybeSingle<ProjectWithOwner>();
-  if (!project) notFound();
-
-  const { data: membersData } = await supabase
-    .from("project_members")
-    .select("role, joined_at, user:profiles(id, full_name, avatar_url, branch, year, skills)")
-    .eq("project_id", id)
-    .order("joined_at")
-    .returns<Member[]>();
-  const members = membersData ?? [];
-
-  const isOwner = project.owner_id === me.id;
-  const isMember = members.some((m) => m.user.id === me.id);
-  const isFull = members.length >= project.team_size;
-
-  const { data: myRequest } = await supabase
-    .from("join_requests")
-    .select("id, status, message")
-    .eq("project_id", id)
-    .eq("user_id", me.id)
-    .maybeSingle<{ id: string; status: string; message: string | null }>();
-
-  let incoming: IncomingRequest[] = [];
-  if (isOwner) {
-    const { data } = await supabase
-      .from("join_requests")
-      .select("id, message, created_at, user:profiles(id, full_name, avatar_url, branch, year, skills)")
-      .eq("project_id", id)
-      .eq("status", "pending")
-      .order("created_at")
-      .returns<IncomingRequest[]>();
-    incoming = data ?? [];
-  }
-
-  let messages: Message[] = [];
-  if (isMember) {
-    const { data } = await supabase
-      .from("messages")
-      .select("*")
-      .eq("project_id", id)
-      .order("created_at", { ascending: true })
-      .limit(500)
-      .returns<Message[]>();
-    messages = data ?? [];
-  }
-  const names = Object.fromEntries(members.map((m) => [m.user.id, m.user.full_name ?? "Teammate"]));
+  const detail = await getProjectDetail(id);
+  if (!detail) notFound();
+  const {
+    owner,
+    members,
+    isFull,
+    viewer: { isOwner, isMember, myRequest },
+    incomingRequests: incoming,
+    messages,
+    memberNames: names,
+  } = detail;
+  const project = { ...detail.project, owner };
 
   return (
     <PageShell>

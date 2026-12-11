@@ -124,10 +124,20 @@ To let a judge or tester sign in with another domain, run in SQL Editor:
 insert into allowed_email_domains (domain) values ('gmail.com');   -- remove it again after the demo
 ```
 
+## Work split
+
+- **Backend** (repo owner): `supabase/`, `lib/api/`, `lib/supabase/`, `lib/constants.ts`, `lib/types.ts`,
+  `proxy.ts`, `app/auth/`.
+- **Frontend** (team): everything else in `app/` and `components/`, plus all design decisions.
+- The two sides meet only at the typed API in `lib/api/`. Frontend code never imports Supabase.
+- Frontend brief, API reference and acceptance checklist: `FRONTEND_SPEC.md`, shared with the frontend team
+  by the backend owner. The function signatures and comments in `lib/api/` are the source of truth.
+
 ## Project structure
 
 | Path | What's there |
 | --- | --- |
+| `lib/api/` | Backend API for the frontend: `queries` (reads), `actions` (writes), `client` (sign-in, chat), types, validation |
 | `app/login`, `app/auth/callback` | Google sign-in and the VIT email check |
 | `app/page.tsx` | Ranked project feed |
 | `app/profile/edit`, `app/profile/[id]` | Onboarding / profile form, profile page |

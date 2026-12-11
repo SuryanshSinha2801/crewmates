@@ -1,90 +1,42 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import type { ProjectStatus } from "@/lib/types";
+import * as api from "@/lib/api/actions";
+import type { ActionResult, ProjectStatus } from "@/lib/api";
 
-async function signedIn() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) redirect("/login");
-  return { supabase, user };
-}
+// Form adapters for the project page. Each calls the API and returns to the project page,
+// with ?error= when something went wrong.
 
-function done(projectId: string, error?: string | null) {
-  revalidatePath(`/projects/${projectId}`);
-  revalidatePath("/");
-  revalidatePath("/my");
-  redirect(`/projects/${projectId}${error ? `?error=${encodeURIComponent(error)}` : ""}`);
+function back(projectId: string, result: ActionResult) {
+  redirect(`/projects/${projectId}${result.ok ? "" : `?error=${encodeURIComponent(result.error.message)}`}`);
 }
 
 export async function requestToJoin(projectId: string, form: FormData) {
-  const { supabase, user } = await signedIn();
-  const message = String(form.get("message") ?? "").trim().slice(0, 500);
-  const { error } = await supabase
-    .from("join_requests")
-    .insert({ project_id: projectId, user_id: user.id, message: message || null });
-  done(projectId, error && (error.code === "23505" ? "You already asked to join this project." : error.message));
+  back(projectId, await api.requestToJoin(projectId, String(form.get("message") ?? "")));
 }
 
 export async function cancelRequest(projectId: string) {
-  const { supabase, user } = await signedIn();
-  const { error } = await supabase
-    .from("join_requests")
-    .delete()
-    .eq("project_id", projectId)
-    .eq("user_id", user.id)
-    .eq("status", "pending");
-  done(projectId, error?.message);
+  back(projectId, await api.cancelRequest(projectId));
 }
 
 export async function respondToRequest(projectId: string, requestId: string, accept: boolean) {
-  const { supabase } = await signedIn();
-  const { error } = await supabase.rpc("respond_to_join_request", {
-    p_request_id: requestId,
-    p_accept: accept,
-  });
-  done(projectId, error?.message);
+  back(projectId, await api.respondToRequest(requestId, accept));
 }
 
 export async function leaveProject(projectId: string) {
-  const { supabase, user } = await signedIn();
-  const { error } = await supabase
-    .from("project_members")
-    .delete()
-    .eq("project_id", projectId)
-    .eq("user_id", user.id)
-    .eq("role", "member");
-  done(projectId, error?.message);
+  back(projectId, await api.leaveProject(projectId));
 }
 
 export async function removeMember(projectId: string, userId: string) {
-  const { supabase } = await signedIn();
-  const { error } = await supabase
-    .from("project_members")
-    .delete()
-    .eq("project_id", projectId)
-    .eq("user_id", userId)
-    .eq("role", "member");
-  done(projectId, error?.message);
+  back(projectId, await api.removeMember(projectId, userId));
 }
 
 export async function setStatus(projectId: string, form: FormData) {
-  const { supabase } = await signedIn();
-  const status = String(form.get("status")) as ProjectStatus;
-  if (!["recruiting", "in_progress", "completed"].includes(status)) done(projectId, "Unknown status.");
-  const { error } = await supabase.from("projects").update({ status }).eq("id", projectId);
-  done(projectId, error?.message);
+  back(projectId, await api.setProjectStatus(projectId, String(form.get("status")) as ProjectStatus));
 }
 
 export async function deleteProject(projectId: string) {
-  const { supabase } = await signedIn();
-  const { error } = await supabase.from("projects").delete().eq("id", projectId);
-  if (error) done(projectId, error.message);
-  revalidatePath("/");
-  revalidatePath("/my");
+  const result = await api.deleteProject(projectId);
+  if (!result.ok) back(projectId, result);
   redirect("/my");
 }

@@ -77,6 +77,25 @@ export const AVAILABILITY = [
   "10+ hours a week",
 ] as const;
 
+// Input limits. The database enforces the same limits (supabase/schema.sql),
+// so the frontend should use these for maxLength / min / max on its inputs.
+export const LIMITS = {
+  fullNameMax: 80,
+  bioMax: 500,
+  titleMin: 3,
+  titleMax: 120,
+  descriptionMin: 10,
+  descriptionMax: 4000,
+  teamSizeMin: 2,
+  teamSizeMax: 20,
+  joinNoteMax: 500,
+  messageMax: 2000,
+  yearMin: 1,
+  yearMax: 5,
+} as const;
+
+export const PROJECT_STATUSES = ["recruiting", "in_progress", "completed"] as const;
+
 export const BRANCHES = [
   "CSE",
   "CSE (AI & ML)",

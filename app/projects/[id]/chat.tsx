@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-import type { Message } from "@/lib/types";
+import { useEffect, useRef, useState } from "react";
+import { sendMessage, subscribeToMessages } from "@/lib/api/client";
+import type { Message } from "@/lib/api";
 
 function timeLabel(iso: string) {
   const d = new Date(iso);
@@ -26,7 +26,6 @@ export function Chat({
   initialMessages: Message[];
   names: Record<string, string>;
 }) {
-  const supabase = useMemo(() => createClient(), []);
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
@@ -39,19 +38,7 @@ export function Chat({
   }
 
   // Live updates: Supabase Realtime streams new rows; RLS limits them to team members.
-  useEffect(() => {
-    const channel = supabase
-      .channel(`project-chat-${projectId}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "messages", filter: `project_id=eq.${projectId}` },
-        (payload) => addMessage(payload.new as Message),
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-  }, [supabase, projectId]);
+  useEffect(() => subscribeToMessages(projectId, addMessage), [projectId]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
@@ -63,18 +50,14 @@ export function Chat({
     if (!body || sending) return;
     setSending(true);
     setError(null);
-    const { data, error } = await supabase
-      .from("messages")
-      .insert({ project_id: projectId, sender_id: currentUserId, body })
-      .select()
-      .single();
+    const result = await sendMessage(projectId, body);
     setSending(false);
-    if (error) {
-      setError(error.message);
+    if (!result.ok) {
+      setError(result.error.message);
       return;
     }
     setDraft("");
-    addMessage(data as Message);
+    addMessage(result.data);
   }
 
   return (

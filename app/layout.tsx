@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Geist, Geist_Mono } from "next/font/google";
-import { createClient } from "@/lib/supabase/server";
+import { getHeaderUser } from "@/lib/api/queries";
+import { signOut } from "@/lib/api/actions";
 import { Avatar } from "@/components/avatar";
-import { signOut } from "./actions";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -22,17 +22,9 @@ export const metadata: Metadata = {
 };
 
 async function Header() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const user = await getHeaderUser();
   if (!user) return null;
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("full_name, avatar_url")
-    .eq("id", user.id)
-    .single();
+  const profile = user;
 
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
