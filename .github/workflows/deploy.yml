@@ -21,11 +21,13 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-      - run: npm install --global vercel@59
+          node-version: 24
+      # package.json "engines" pins Node 24.x for the Vercel build; the project
+      # setting (26.x) was rejected by the CLI as an invalid version.
+      - run: npm install --global vercel@69
       - name: Pull production settings and env vars
         run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
       - name: Build
