@@ -442,9 +442,16 @@ revoke execute on function public.respond_to_join_request(uuid, boolean) from pu
 grant execute on function public.respond_to_join_request(uuid, boolean) to authenticated;
 revoke execute on function public.ranked_projects() from public, anon;
 grant execute on function public.ranked_projects() to authenticated;
-grant execute on function public.is_allowed_email(text) to anon, authenticated;
+-- Helpers: signed-in users only (RLS policies call the membership helpers as the signed-in user).
+revoke execute on function public.is_allowed_email(text) from public, anon;
+revoke execute on function public.is_project_member(uuid) from public, anon;
+revoke execute on function public.is_project_owner(uuid) from public, anon;
+grant execute on function public.is_allowed_email(text) to authenticated;
 grant execute on function public.is_project_member(uuid) to authenticated;
 grant execute on function public.is_project_owner(uuid) to authenticated;
+-- Trigger functions are never called directly through the API.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.handle_new_project() from public, anon, authenticated;
 
 -- ---------------------------------------------------------------------------
 -- Realtime: stream new chat messages (RLS still applies to subscribers)
