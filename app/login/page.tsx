@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Cover, Mesh, toneFor } from "@/components/cover";
 import { Kinetic, Tilt } from "@/components/motion";
 import { Knots, Wordmark } from "@/components/knots";
-import { IconChat, IconCompass, IconHome } from "@/components/icons";
+import { IconCompass, IconHome } from "@/components/icons";
 import { GoogleButton } from "./google-button";
 
 export const metadata: Metadata = { title: "Sign in · Crewmates" };
@@ -55,13 +55,6 @@ const FEATURES = [
     body: "Browse everything students are building, from research papers to hackathon teams.",
     tone: "bg-sand text-charcoal",
     sub: "text-muted",
-  },
-  {
-    icon: <IconChat />,
-    title: "A private chat for every team",
-    body: "Once the poster accepts you, your team gets its own chat. No more scattered WhatsApp groups.",
-    tone: "bg-wine text-paper",
-    sub: "text-ivory/85",
   },
 ];
 
@@ -124,7 +117,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <p data-reveal className="mt-4 max-w-lg text-[17px] text-muted">
           Crewmates connects students who have ideas with students who have the skills to build them.
         </p>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
+        <div className="mt-12 grid gap-4 md:grid-cols-2">
           {FEATURES.map((f) => (
             <Tilt key={f.title} className="rounded-3xl">
             <article data-reveal className={`flex min-h-64 flex-col rounded-3xl p-6 ${f.tone}`}>
