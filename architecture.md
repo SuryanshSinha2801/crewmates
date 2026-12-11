@@ -1,7 +1,10 @@
 # Architecture
 
 Crewmates is one Next.js site on Vercel backed by one Supabase project. Supabase provides the database,
-sign-in and live chat, so there is no separate server to run. Both have free tiers that cover a hackathon.
+sign-in and live chat, so there is no separate server to run. GitHub Actions deploys every push to `main`.
+All of it runs on free tiers.
+
+Live at **https://crewmates-woad.vercel.app**.
 
 ## System overview
 
@@ -10,13 +13,15 @@ flowchart LR
     Browser["Student's phone or laptop<br/>opens the public link"]
     Vercel["Next.js app on Vercel<br/>pages, server code,<br/>sign-in callback (VIT recheck)"]
     Google["Google sign-in<br/>confirms the account,<br/>returns the email"]
+    GitHub["GitHub Actions<br/>builds and deploys main"]
 
     subgraph Supabase["Supabase (hosted)"]
         Realtime["Realtime<br/>pushes new messages<br/>to team members"]
-        Postgres["Postgres<br/>5 tables, row level security,<br/>ranking function"]
+        Postgres["Postgres<br/>7 tables, row level security,<br/>ranking function"]
         Auth["Auth<br/>Google provider + trigger<br/>that rejects non-VIT emails"]
     end
 
+    GitHub -->|deploys on push| Vercel
     Browser -->|loads pages| Vercel
     Browser <-->|live chat| Realtime
     Vercel -->|reads and writes| Postgres
@@ -26,13 +31,18 @@ flowchart LR
 | Component | Role |
 | --- | --- |
 | Next.js app (Vercel) | Renders pages, runs server actions, handles the OAuth callback and rechecks the email domain |
-| Supabase Auth | Google sign-in; a database trigger rejects any new user whose email is not a VIT address |
+| `lib/api/` | The only data layer the pages use: reads, writes, the chat client, types and validation |
+| Supabase Auth | Google sign-in (the Email provider should be switched off; see README setup step 3); a database trigger rejects any new user whose email is not a VIT address |
 | Supabase Postgres | All app data, row level security policies, and the `ranked_projects` function |
 | Supabase Realtime | Streams new rows in `messages` to members of that project |
+| GitHub Actions | [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) builds with the Vercel CLI and deploys to production on every push to `main` |
 
 **Environments.** Each teammate runs `npm run dev` locally against the shared Supabase project.
-Every push to `main` redeploys the Vercel site. Everything needs internet; keep a phone hotspot
-ready for the demo.
+Every push to `main` is built and deployed by GitHub Actions (Node.js 24, pinned in `package.json`).
+Everything needs internet; keep a phone hotspot ready for the demo.
+
+**Database changes.** `supabase/schema.sql` is the full, current database. Each change to an existing
+database also gets a dated file in `supabase/migrations/`, which is applied to the live project.
 
 ## User flow
 
@@ -82,6 +92,7 @@ erDiagram
 | `project_members` | `project_id`, `user_id`, `role` (owner / member), `joined_at` | Who is on each team; decides who can read the chat |
 | `join_requests` | `id`, `project_id`, `user_id`, `message`, `status` (pending / accepted / declined), `created_at` | A student asking to join; accepting adds a `project_members` row |
 | `messages` | `id`, `project_id`, `sender_id`, `body`, `created_at` | Group chat messages, delivered live through Realtime |
+| `allowed_email_domains` | `domain` | Which email domains may sign up (`vitstudent.ac.in`) |
 
 Skills and interests come from a fixed tag list in the app code, so spelling stays consistent and
 matching works.
@@ -102,7 +113,10 @@ score = 3·S + 2·I + 2·C + R
 | C | Project category is one the student is looking for | 0 or 1 |
 | R | Recency of the post | 1 if under 7 days old, 0.5 if under 30 days, else 0 |
 
-- Hidden from the feed: the student's own projects, projects they already joined, and full teams.
+- Hidden from the feed: the student's own projects, projects they already joined, full teams and projects
+  that aren't recruiting.
+- The Following tab uses the same ranked list, filtered to projects posted by people the student follows,
+  newest first.
 - Ties go to the newest post.
 - Each card shows a match label ("Matches 3 of 4 skills") and highlights the matching tags.
 - The score runs in a Postgres function, so the database does the sorting and the weights are easy
@@ -120,9 +134,17 @@ is never the only protection.
   clear message.
 - **Row level security on every table.**
     - `profiles`: any signed-in student can read; only you can edit your own.
-    - `projects`: any signed-in student can read; only the owner can edit or delete.
+    - `follows`: any signed-in student can read; you can only follow or unfollow as yourself, and never
+      yourself.
+    - `projects`: any signed-in student can read; only the owner can edit or delete. Team capacity stays
+      between 2 and 20, and the app won't set it below the current team.
     - `join_requests`: visible to the sender and the project owner; only the owner can accept or decline.
     - `project_members`: rows are added only by accepting a request, never directly by the student.
     - `messages`: only members of that project can read or send.
-- **Secrets.** The Supabase service key and the Google client secret live only in Vercel and
-  Supabase settings, never in this repository.
+    - Signed-out visitors can read nothing except the allowed email domain.
+- **Internal functions are locked down.** The trigger functions (`handle_new_user`, `handle_new_project`)
+  can't be called through the API at all. The helpers the security rules use (`is_project_member`,
+  `is_project_owner`, `is_allowed_email`) and `respond_to_join_request` are callable only by signed-in
+  students, and only act on their own data.
+- **Secrets.** The Google client secret lives only in Supabase settings, and the Vercel deploy token only in
+  the GitHub repo secret `VERCEL_TOKEN`. None of them are in this repository.
