@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Cover, Mesh, toneFor } from "@/components/cover";
-import { Kinetic, Tilt } from "@/components/motion";
-import { Knots, Wordmark } from "@/components/knots";
-import { IconCompass, IconHome } from "@/components/icons";
+import { Kinetic } from "@/components/motion";
+import { Wordmark } from "@/components/knots";
 import { GoogleButton } from "./google-button";
 
 export const metadata: Metadata = { title: "Sign in · Crewmates" };
@@ -41,22 +40,6 @@ function Column({ items, dir, offset = 0 }: { items: typeof EXAMPLES; dir: "up" 
   );
 }
 
-const FEATURES = [
-  {
-    icon: <IconHome />,
-    title: "A feed ranked by your skills",
-    body: "Projects that need what you can do come first, with the reason shown: “Matches 3 of 4 skills.”",
-    tone: "bg-oxblood text-ivory",
-    sub: "text-rose",
-  },
-  {
-    icon: <IconCompass />,
-    title: "Explore every open project",
-    body: "Browse everything students are building, from research papers to hackathon teams.",
-    tone: "bg-sand text-charcoal",
-    sub: "text-muted",
-  },
-];
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
@@ -109,51 +92,6 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       </section>
 
-      {/* ───────── What's inside ───────── */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-8 md:py-28">
-        <h2 data-reveal className="max-w-xl text-4xl leading-[1.02] font-semibold text-charcoal sm:text-5xl">
-          <Kinetic text="Good ideas need the right people." step={0.06} />
-        </h2>
-        <p data-reveal className="mt-4 max-w-lg text-[17px] text-muted">
-          Crewmates connects students who have ideas with students who have the skills to build them.
-        </p>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {FEATURES.map((f) => (
-            <Tilt key={f.title} className="rounded-3xl">
-            <article data-reveal className={`flex min-h-64 flex-col rounded-3xl p-6 ${f.tone}`}>
-              <span aria-hidden>{f.icon}</span>
-              <h3 className="mt-auto text-2xl leading-tight font-semibold">{f.title}</h3>
-              <p className={`mt-2 text-[15px] leading-relaxed ${f.sub}`}>{f.body}</p>
-            </article>
-            </Tilt>
-          ))}
-        </div>
-
-        <div data-reveal className="mt-4 grid items-center gap-6 rounded-3xl bg-charcoal p-6 text-sand md:grid-cols-[1fr_auto] md:p-8">
-          <div>
-            <p className="text-2xl leading-tight font-semibold text-ivory">You decide who joins your team.</p>
-            <p className="mt-2 max-w-lg text-[15px]">
-              Students send a short note with their request. You see their skills next to what you need, then accept or
-              decline.
-            </p>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <Knots total={4} filled={3} tone="dark" />
-            <span>3 of 4 spots filled</span>
-          </div>
-        </div>
-      </section>
-
-      {/* ───────── Final call ───────── */}
-      <section className="bg-oxblood text-ivory">
-        <div data-reveal className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-          <h2 className="max-w-lg text-5xl leading-[0.98] font-semibold tracking-[-0.04em] sm:text-6xl">Your crew is out there.</h2>
-          <div className="mt-8 max-w-sm space-y-3">
-            <GoogleButton />
-            <p className="text-center text-xs text-sand">Only @vitstudent.ac.in accounts can sign in.</p>
-          </div>
-        </div>
-      </section>
     </main>
   );
 }
