@@ -33,6 +33,14 @@ create table if not exists public.profiles (
   created_at   timestamptz not null default now()
 );
 
+create table if not exists public.follows (
+  follower_id uuid not null references public.profiles (id) on delete cascade,
+  followee_id uuid not null references public.profiles (id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  primary key (follower_id, followee_id),
+  check (follower_id <> followee_id)
+);
+
 create table if not exists public.projects (
   id            uuid primary key default gen_random_uuid(),
   owner_id      uuid not null references public.profiles (id) on delete cascade,
@@ -75,6 +83,7 @@ create table if not exists public.messages (
 );
 
 create index if not exists projects_created_at_idx on public.projects (created_at desc);
+create index if not exists follows_followee_idx on public.follows (followee_id);
 create index if not exists project_members_user_idx on public.project_members (user_id);
 create index if not exists join_requests_project_idx on public.join_requests (project_id);
 create index if not exists messages_project_idx on public.messages (project_id, created_at);
@@ -319,6 +328,7 @@ $$;
 -- ---------------------------------------------------------------------------
 alter table public.allowed_email_domains enable row level security;
 alter table public.profiles              enable row level security;
+alter table public.follows               enable row level security;
 alter table public.projects              enable row level security;
 alter table public.project_members       enable row level security;
 alter table public.join_requests         enable row level security;
@@ -339,6 +349,19 @@ create policy "edit own profile" on public.profiles
   for update to authenticated
   using (id = auth.uid())
   with check (id = auth.uid());
+
+-- follows: any signed-in student can read counts and relationships; only you can follow/unfollow
+drop policy if exists "follows readable by students" on public.follows;
+create policy "follows readable by students" on public.follows
+  for select to authenticated using (true);
+
+drop policy if exists "follow as yourself" on public.follows;
+create policy "follow as yourself" on public.follows
+  for insert to authenticated with check (follower_id = auth.uid());
+
+drop policy if exists "unfollow as yourself" on public.follows;
+create policy "unfollow as yourself" on public.follows
+  for delete to authenticated using (follower_id = auth.uid());
 
 -- projects: any signed-in student can read; post as yourself; only the owner edits/deletes
 drop policy if exists "projects readable by students" on public.projects;
@@ -409,6 +432,7 @@ create policy "members send chat" on public.messages
 grant usage on schema public to anon, authenticated;
 grant select on public.allowed_email_domains to anon, authenticated;
 grant select, update on public.profiles to authenticated;
+grant select, insert, delete on public.follows to authenticated;
 grant select, insert, update, delete on public.projects to authenticated;
 grant select, delete on public.project_members to authenticated;
 grant select, insert, delete on public.join_requests to authenticated;

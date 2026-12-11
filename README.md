@@ -29,6 +29,7 @@ chat inside the app.
 | Ranked feed | See open projects sorted by match score, with the matching skills highlighted. |
 | Join requests | Ask to join with a short note. The student who posted the project accepts or declines. |
 | Project chat | Real-time group chat for each project's team, members only. |
+| Follow students | Follow project creators and see their open projects in a synced Following feed. |
 
 ### Stretch goals
 
@@ -65,6 +66,9 @@ npm run dev                  # http://localhost:3000
 1. **Supabase project.** Create a free project at [supabase.com](https://supabase.com) (region: Mumbai).
    In **SQL Editor**, run [`supabase/schema.sql`](supabase/schema.sql), then [`supabase/seed.sql`](supabase/seed.sql)
    for demo projects.
+   For an existing project created before follows were added, also run
+   [`supabase/migrations/20261211_server_synced_follows.sql`](supabase/migrations/20261211_server_synced_follows.sql)
+   in SQL Editor.
 2. **Google OAuth client.** In [Google Cloud Console](https://console.cloud.google.com) → APIs & Services:
    - OAuth consent screen: type **External**, fill in the app name and support email.
    - Credentials → Create credentials → OAuth client ID → **Web application**.
@@ -148,6 +152,7 @@ insert into allowed_email_domains (domain) values ('gmail.com');   -- remove it 
 | `lib/supabase/` | Supabase clients for server and browser |
 | `proxy.ts` | Refreshes the session and sends signed-out visitors to `/login` |
 | `supabase/schema.sql` | Tables, row level security, triggers, ranking function |
+| `supabase/migrations/` | Incremental SQL changes for existing Supabase projects |
 | `supabase/seed.sql` | Demo students and projects |
 
 ## Build plan

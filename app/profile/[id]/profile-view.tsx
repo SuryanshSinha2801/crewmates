@@ -1,6 +1,5 @@
 import Link from "next/link";
-import type { Profile, Project } from "@/lib/api";
-import type { FollowState } from "@/app/_follows/types";
+import type { FollowState, Profile, Project } from "@/lib/api";
 import { Avatar } from "@/components/avatar";
 import { CoverArt, CoverTile, Mesh, toneFor } from "@/components/cover";
 import { CountUp, Tilt } from "@/components/motion";

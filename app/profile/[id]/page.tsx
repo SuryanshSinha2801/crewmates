@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getProfilePage, requireViewer } from "@/lib/api/queries";
-import { getFollowState } from "@/app/_follows/queries";
+import { getFollowState, getProfilePage, requireViewer } from "@/lib/api/queries";
 import { ProfileView } from "./profile-view";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {

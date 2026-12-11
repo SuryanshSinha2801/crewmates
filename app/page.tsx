@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getFeed, getMyProjects, getViewer } from "@/lib/api/queries";
+import { getFeed, getFollowingFeed, getMyProjects, getViewer } from "@/lib/api/queries";
 import { Landing } from "@/components/landing";
 import { CoverDot } from "@/components/cover";
-import { getFollowingFeed } from "@/app/_follows/queries";
 import { Post } from "@/components/post";
 import { IconCompass, IconCreate, IconPlus } from "@/components/icons";
 import { firstName } from "@/components/format";

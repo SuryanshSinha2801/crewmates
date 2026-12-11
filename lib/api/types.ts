@@ -87,6 +87,19 @@ export type HeaderUser = {
 
 export type OwnerSummary = Pick<Profile, "id" | "full_name" | "avatar_url" | "branch" | "year">;
 
+export type FollowState = {
+  followers: number;
+  following: number;
+  isFollowing: boolean;
+  isMe: boolean;
+};
+
+export type FollowingProject = Project & {
+  owner: OwnerSummary;
+  member_count: number;
+  matched_skills: string[];
+};
+
 export type IncomingRequest = {
   id: string;
   message: string | null;

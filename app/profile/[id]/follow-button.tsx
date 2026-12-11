@@ -2,8 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-// Swap to "@/lib/api/actions" once the backend ships follows (docs/backend-request-follows.md).
-import { followUser, unfollowUser } from "@/app/_follows/actions";
+import { followUser, unfollowUser } from "@/lib/api/actions";
 
 export function FollowButton({ userId, initial }: { userId: string; initial: boolean }) {
   const router = useRouter();

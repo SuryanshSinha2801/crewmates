@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type {
   HeaderUser,
+  FollowState,
+  FollowingProject,
   IncomingRequest,
   Member,
   Message,
@@ -82,6 +84,79 @@ export async function getFeed(): Promise<RankedProject[]> {
   const { data, error } = await supabase.rpc("ranked_projects");
   if (error) throw new Error(error.message);
   return ((data ?? []) as RankedProject[]).map((p) => ({ ...p, score: Number(p.score) }));
+}
+
+/** Counts follows for a profile and reports whether the signed-in student follows them. */
+export async function getFollowState(userId: string): Promise<FollowState> {
+  const { userId: viewerId } = await requireViewer();
+  const supabase = await createClient();
+  const [followers, following, relationship] = await Promise.all([
+    supabase.from("follows").select("follower_id", { count: "exact", head: true }).eq("followee_id", userId),
+    supabase.from("follows").select("followee_id", { count: "exact", head: true }).eq("follower_id", userId),
+    supabase
+      .from("follows")
+      .select("follower_id")
+      .eq("follower_id", viewerId)
+      .eq("followee_id", userId)
+      .maybeSingle<{ follower_id: string }>(),
+  ]);
+  for (const result of [followers, following, relationship]) {
+    if (result.error) throw new Error(result.error.message);
+  }
+
+  return {
+    followers: followers.count ?? 0,
+    following: following.count ?? 0,
+    isFollowing: Boolean(relationship.data),
+    isMe: viewerId === userId,
+  };
+}
+
+/** Newest recruiting projects from followed students, using the same open-project filters as For You. */
+export async function getFollowingFeed(): Promise<FollowingProject[]> {
+  const { userId } = await requireViewer();
+  const supabase = await createClient();
+  const [follows, feed] = await Promise.all([
+    supabase.from("follows").select("followee_id").eq("follower_id", userId),
+    getFeed(),
+  ]);
+  if (follows.error) throw new Error(follows.error.message);
+
+  const followeeIds = new Set((follows.data ?? []).map((row) => row.followee_id));
+  const projects = feed
+    .filter((project) => followeeIds.has(project.owner_id))
+    .sort((a, b) => b.created_at.localeCompare(a.created_at))
+    .slice(0, 20);
+  if (projects.length === 0) return [];
+
+  const ownerIds = [...new Set(projects.map((project) => project.owner_id))];
+  const { data: owners, error: ownersError } = await supabase
+    .from("profiles")
+    .select("id, full_name, avatar_url, branch, year")
+    .in("id", ownerIds)
+    .returns<OwnerSummary[]>();
+  if (ownersError) throw new Error(ownersError.message);
+
+  const ownersById = new Map((owners ?? []).map((owner) => [owner.id, owner]));
+  return projects.flatMap((project): FollowingProject[] => {
+    const owner = ownersById.get(project.owner_id);
+    if (!owner) return [];
+    return [{
+      id: project.id,
+      owner_id: project.owner_id,
+      title: project.title,
+      description: project.description,
+      category: project.category,
+      skills_needed: project.skills_needed,
+      tags: project.tags,
+      team_size: project.team_size,
+      status: "recruiting",
+      created_at: project.created_at,
+      owner,
+      member_count: project.member_count,
+      matched_skills: project.matched_skills,
+    }];
+  });
 }
 
 /** Everything the project page needs, shaped for the signed-in student. Null if the project doesn't exist. */

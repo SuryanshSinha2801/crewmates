@@ -1,14 +1,14 @@
 # Backend request: follows
 
-**From:** frontend · **For:** backend owner · **Status:** requested
+**Status:** implemented in `lib/api/queries.ts` and `lib/api/actions.ts`.
 
 The new design has a **Following** tab on Home (projects posted by people you follow) and a
 **Follow** button plus follower/following counts on profiles. Profiles are a big part of the
 pitch, so we'd like this in the API.
 
-Until it ships, the frontend uses a stand-in (`app/_follows/`) that stores follows in a
-cookie on the device and reads projects through `getProfilePage()`. It uses the exact
-function names and types below, so switching over is one import change per file.
+Follows are stored in Supabase, so they persist across devices. Existing Supabase projects
+must apply `supabase/migrations/20261211_server_synced_follows.sql`; fresh projects get the
+table and policies from `supabase/schema.sql`.
 
 ## Database
 
@@ -30,7 +30,7 @@ RLS: any signed-in student can read; insert/delete only where `follower_id = aut
 | Function | Returns | Notes |
 |---|---|---|
 | `getFollowState(userId)` | `Promise<FollowState>` | Counts and whether the viewer follows them |
-| `getFollowingFeed()` | `Promise<FollowingProject[]>` | Projects posted by people the viewer follows, newest first. Same filters as `getFeed()` would be nice (recruiting only, not the viewer's own), but include `status` so we can label it |
+| `getFollowingFeed()` | `Promise<FollowingProject[]>` | Newest open projects from followed students, using the same visibility and availability filters as `getFeed()` |
 | `getFollowing(userId)` / `getFollowers(userId)` | `Promise<ProfileSummary[]>` | Nice to have, for lists behind the counts |
 
 ## Writes (`@/lib/api/actions`)

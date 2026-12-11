@@ -64,6 +64,8 @@ flowchart TD
 ```mermaid
 erDiagram
     profiles ||--o{ projects : posts
+    profiles ||--o{ follows : follows
+    profiles ||--o{ follows : followed_by
     profiles ||--o{ project_members : "is on"
     projects ||--o{ project_members : has
     profiles ||--o{ join_requests : sends
@@ -75,6 +77,7 @@ erDiagram
 | Table | Key columns | Purpose |
 | --- | --- | --- |
 | `profiles` | `id` (= auth user id), `email`, `full_name`, `branch`, `year`, `bio`, `skills[]`, `interests[]`, `looking_for[]`, `availability`, `avatar_url`, `onboarded` | One row per student, created at first sign-in |
+| `follows` | `follower_id`, `followee_id`, `created_at` | Persistent follows used for profile counts and the Following feed |
 | `projects` | `id`, `owner_id`, `title`, `description`, `category`, `skills_needed[]`, `tags[]`, `team_size`, `status`, `created_at` | A project a student posted for others to join |
 | `project_members` | `project_id`, `user_id`, `role` (owner / member), `joined_at` | Who is on each team; decides who can read the chat |
 | `join_requests` | `id`, `project_id`, `user_id`, `message`, `status` (pending / accepted / declined), `created_at` | A student asking to join; accepting adds a `project_members` row |

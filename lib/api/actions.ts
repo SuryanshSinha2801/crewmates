@@ -214,6 +214,45 @@ export async function setProjectTeamSize(projectId: string, rawTeamSize: string)
   return ok(null);
 }
 
+/** Follows another student's profile. Repeating the action is a no-op. */
+export async function followUser(userId: string): Promise<ActionResult> {
+  const { supabase, user } = await session();
+  if (!user) return fail("NOT_SIGNED_IN", "Please sign in again.");
+  if (user.id === userId) return fail("VALIDATION", "You can't follow yourself.");
+
+  const { data: profile, error: profileError } = await supabase
+    .from("profiles")
+    .select("id")
+    .eq("id", userId)
+    .maybeSingle<{ id: string }>();
+  if (profileError) return fromPg(profileError);
+  if (!profile) return fail("NOT_FOUND", "That student could not be found.");
+
+  const { error } = await supabase.from("follows").insert({ follower_id: user.id, followee_id: userId });
+  if (error?.code === "23505") return ok(null);
+  if (error?.code === "23503") return fail("NOT_FOUND", "That student could not be found.");
+  if (error) return fromPg(error);
+
+  refresh();
+  return ok(null);
+}
+
+/** Removes the signed-in student's follow of another profile. */
+export async function unfollowUser(userId: string): Promise<ActionResult> {
+  const { supabase, user } = await session();
+  if (!user) return fail("NOT_SIGNED_IN", "Please sign in again.");
+
+  const { error } = await supabase
+    .from("follows")
+    .delete()
+    .eq("follower_id", user.id)
+    .eq("followee_id", userId);
+  if (error) return fromPg(error);
+
+  refresh();
+  return ok(null);
+}
+
 /** The poster deletes their project, with its requests, team and chat. Cannot be undone. */
 export async function deleteProject(projectId: string): Promise<ActionResult> {
   const { supabase, user } = await session();
