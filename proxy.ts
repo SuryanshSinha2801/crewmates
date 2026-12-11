@@ -3,7 +3,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { publicOrigin } from "@/lib/public-origin";
 
 // Paths that work without being signed in.
-const PUBLIC_PATHS = ["/login", "/auth"];
+// "/" is public too: signed-out visitors see the landing page, signed-in students their feed.
+const PUBLIC_PATHS = ["/", "/login", "/auth", "/privacy"];
 
 // Runs before every page: refreshes the Supabase session cookie and sends
 // signed-out visitors to /login.

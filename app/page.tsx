@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { getFeed, getMyProjects, requireViewer } from "@/lib/api/queries";
+import { redirect } from "next/navigation";
+import { getFeed, getMyProjects, getViewer } from "@/lib/api/queries";
+import { Landing } from "@/components/landing";
 import { CoverDot } from "@/components/cover";
 import { getFollowingFeed } from "@/app/_follows/queries";
 import { Post } from "@/components/post";
@@ -7,10 +9,15 @@ import { IconCompass, IconCreate, IconPlus } from "@/components/icons";
 import { firstName } from "@/components/format";
 import { EmptyState, PageShell, buttonClass, secondaryButtonClass } from "@/components/ui";
 
+// Home: signed-out visitors get the public landing page (Google's OAuth review needs a public
+// home page); signed-in students get their feed.
 export default async function HomePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  const viewer = await getViewer();
+  if (!viewer) return <Landing />;
+  if (!viewer.profile.onboarded) redirect("/profile/edit?welcome=1");
+  const { profile } = viewer;
   const { tab } = await searchParams;
   const following = tab === "following";
-  const { profile } = await requireViewer();
 
   const tabs = (
     <div role="tablist" aria-label="Feed" className="sticky top-14 z-30 -mx-4 mb-4 flex bg-ivory/90 px-4 backdrop-blur-md md:top-0 md:mx-0 md:px-0">

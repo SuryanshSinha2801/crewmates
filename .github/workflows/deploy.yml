@@ -1,0 +1,36 @@
+# Deploys main to the crewmates Vercel project (crewmates-woad.vercel.app).
+# The Vercel project can't link to this repo directly (it lives on a personal
+# account), so GitHub builds and deploys with the Vercel CLI instead.
+# Needs one repo secret: VERCEL_TOKEN (a token from the Vercel project owner).
+name: Deploy to Vercel
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production
+  cancel-in-progress: false
+
+env:
+  VERCEL_ORG_ID: team_5a7IY7hcQ8OraTT56H1d5EXY
+  VERCEL_PROJECT_ID: prj_tTHULmtjGcocTkU0f2JYBGohM9sh
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # package.json "engines" pins Node 24.x for the Vercel build; the project
+      # setting (26.x) was rejected by the CLI as an invalid version.
+      - run: npm install --global vercel@69
+      - name: Pull production settings and env vars
+        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Build
+        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Deploy
+        run: vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
