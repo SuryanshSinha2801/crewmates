@@ -94,7 +94,7 @@ export async function getProjectDetail(projectId: string): Promise<ProjectDetail
 
   const { data: row, error } = await supabase
     .from("projects")
-    .select("*, owner:profiles(id, full_name, avatar_url, branch, year)")
+    .select("*, owner:profiles!projects_owner_id_fkey(id, full_name, avatar_url, branch, year)")
     .eq("id", projectId)
     .maybeSingle<Project & { owner: OwnerSummary }>();
   if (error) throw new Error(error.message);
