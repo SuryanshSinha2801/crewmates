@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { PROJECT_STATUSES } from "@/lib/constants";
+import { LIMITS, PROJECT_STATUSES } from "@/lib/constants";
 import { fail, fromPg, ok } from "./errors";
 import { validateJoinNote, validateProfile, validateProject } from "./validation";
 import type { ActionResult, ProfileInput, ProjectInput, ProjectStatus } from "./types";
@@ -164,6 +164,51 @@ export async function setProjectStatus(projectId: string, status: ProjectStatus)
   const { data, error } = await supabase.from("projects").update({ status }).eq("id", projectId).select("id");
   if (error) return fromPg(error);
   if (!data?.length) return fail("FORBIDDEN", "Only the student who posted this project can change it.");
+
+  refresh();
+  return ok(null);
+}
+
+/** The poster changes team capacity without dropping below the current member count. */
+export async function setProjectTeamSize(projectId: string, rawTeamSize: string): Promise<ActionResult> {
+  const { supabase, user } = await session();
+  if (!user) return fail("NOT_SIGNED_IN", "Please sign in again.");
+
+  const teamSize = Number(rawTeamSize);
+  if (!Number.isInteger(teamSize) || teamSize < LIMITS.teamSizeMin || teamSize > LIMITS.teamSizeMax) {
+    return fail(
+      "VALIDATION",
+      `Team capacity must be between ${LIMITS.teamSizeMin} and ${LIMITS.teamSizeMax}.`,
+      "team_size",
+    );
+  }
+
+  const { data: project, error: projectError } = await supabase
+    .from("projects")
+    .select("owner_id")
+    .eq("id", projectId)
+    .maybeSingle<{ owner_id: string }>();
+  if (projectError) return fromPg(projectError);
+  if (!project) return fail("NOT_FOUND", "This project no longer exists.");
+  if (project.owner_id !== user.id) return fail("FORBIDDEN", "Only the project owner can change team capacity.");
+
+  const { count, error: memberError } = await supabase
+    .from("project_members")
+    .select("user_id", { count: "exact", head: true })
+    .eq("project_id", projectId);
+  if (memberError) return fromPg(memberError);
+  if (teamSize < (count ?? 0)) {
+    return fail("VALIDATION", `Capacity can't be lower than the ${count} current team members.`, "team_size");
+  }
+
+  const { data, error } = await supabase
+    .from("projects")
+    .update({ team_size: teamSize })
+    .eq("id", projectId)
+    .eq("owner_id", user.id)
+    .select("id");
+  if (error) return fromPg(error);
+  if (!data?.length) return fail("FORBIDDEN", "Only the project owner can change team capacity.");
 
   refresh();
   return ok(null);

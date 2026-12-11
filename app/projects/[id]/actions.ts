@@ -42,6 +42,10 @@ export async function setStatus(projectId: string, form: FormData) {
   back(projectId, await api.setProjectStatus(projectId, String(form.get("status")) as ProjectStatus));
 }
 
+export async function setTeamSize(projectId: string, form: FormData) {
+  back(projectId, await api.setProjectTeamSize(projectId, String(form.get("team_size") ?? "")));
+}
+
 export async function deleteProject(projectId: string) {
   const result = await api.deleteProject(projectId);
   if (!result.ok) back(projectId, result);

@@ -31,6 +31,7 @@ import {
   requestToJoin,
   respondToRequest,
   setStatus,
+  setTeamSize,
 } from "./actions";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -258,6 +259,32 @@ export default async function ProjectPage({
               <Knots total={project.team_size} filled={members.length} tone="dark" size="sm" />
               <span>{isFull ? "Full" : `${project.team_size - members.length} open`}</span>
             </div>
+            {isOwner && (
+              <form action={setTeamSize.bind(null, project.id)} className="mb-5 border-b border-ivory/15 pb-5">
+                <label htmlFor="team-capacity" className="block text-sm font-semibold text-ivory">
+                  Team capacity
+                </label>
+                <p className="mt-1 text-xs text-rose">
+                  Total spots, including you. Keep at least {members.length} for the current team.
+                </p>
+                <div className="mt-3 flex gap-2">
+                  <input
+                    id="team-capacity"
+                    name="team_size"
+                    type="number"
+                    min={Math.max(LIMITS.teamSizeMin, members.length)}
+                    max={LIMITS.teamSizeMax}
+                    step={1}
+                    required
+                    defaultValue={project.team_size}
+                    className={inputClass}
+                  />
+                  <SubmitButton className={`${secondaryButtonClass} shrink-0`} pendingText="Saving…">
+                    Save
+                  </SubmitButton>
+                </div>
+              </form>
+            )}
             <ul className="space-y-3">
               {members.map((m) => (
                 <li key={m.user.id} className="flex items-center gap-3">
