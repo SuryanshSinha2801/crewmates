@@ -101,8 +101,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <Kinetic text="Find your crew." delay={0.25} step={0.12} />
             </h1>
             <p className="enter mt-5 max-w-md text-[17px] leading-relaxed text-sand" style={{ animationDelay: ".3s" }}>
-              Post a project idea, or join one that needs your skills. The best matches come first, and every team gets
-              its own private chat.
+              Post a project idea, or join one that needs your skills. The best matches come first.
             </p>
             <div className="enter mt-8 max-w-sm space-y-3" style={{ animationDelay: ".45s" }}>
               {message && (
