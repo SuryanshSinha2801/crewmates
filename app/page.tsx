@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { getFeed, requireViewer } from "@/lib/api/queries";
+import { redirect } from "next/navigation";
+import { getFeed, getViewer } from "@/lib/api/queries";
 import type { RankedProject } from "@/lib/api";
+import { Landing } from "@/components/landing";
 import { Tags } from "@/components/tags";
 import { Card, PageShell, StatusBadge, buttonClass, secondaryButtonClass } from "@/components/ui";
 
@@ -20,8 +22,13 @@ function matchLabel(p: RankedProject) {
   return `Matches ${hit} of ${total} skills`;
 }
 
-export default async function FeedPage() {
-  const { profile } = await requireViewer();
+// Home: signed-out visitors get the public landing page (Google's OAuth review needs a public
+// home page); signed-in students get the projects they're most likely to be interested in.
+export default async function HomePage() {
+  const viewer = await getViewer();
+  if (!viewer) return <Landing />;
+  if (!viewer.profile.onboarded) redirect("/profile/edit?welcome=1");
+  const { profile } = viewer;
   let projects: RankedProject[] = [];
   let error: Error | null = null;
   try {
@@ -35,7 +42,7 @@ export default async function FeedPage() {
     <PageShell>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Hi {firstName}, projects for you</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Hi {firstName}, projects you might be interested in</h1>
           <p className="mt-1 text-slate-600">
             Ranked by how well they match your skills, interests and the kinds of project you want.
           </p>
