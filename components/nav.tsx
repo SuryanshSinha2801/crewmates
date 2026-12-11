@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import type { HeaderUser } from "@/lib/api";
 import { Avatar } from "./avatar";
-import { IconActivity, IconChat, IconCompass, IconCreate, IconHome, IconOut } from "./icons";
+import { IconActivity, IconChat, IconCompass, IconCreate, IconHome, IconOut, IconSearch } from "./icons";
 import { LogoMark, Wordmark } from "./knots";
 
 function useActive() {
@@ -19,6 +19,7 @@ function items(user: HeaderUser): Item[] {
   const name = user.full_name ?? user.email;
   return [
     { href: "/", label: "Home", icon: <IconHome /> },
+    { href: "/search", label: "Search", icon: <IconSearch /> },
     { href: "/explore", label: "Explore", icon: <IconCompass /> },
     { href: "/chats", label: "Chats", icon: <IconChat /> },
     { href: "/projects/new", label: "Create", icon: <IconCreate /> },
@@ -87,6 +88,14 @@ export function TopBar({ signOut }: { signOut: () => Promise<void> }) {
           <Wordmark />
         </Link>
         <Link
+          href="/search"
+          aria-current={isActive("/search") ? "page" : undefined}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-charcoal aria-[current=page]:text-oxblood"
+        >
+          <IconSearch />
+          <span className="sr-only">Search</span>
+        </Link>
+        <Link
           href="/my"
           aria-current={isActive("/my") ? "page" : undefined}
           className="flex h-11 w-11 items-center justify-center rounded-full text-charcoal aria-[current=page]:text-oxblood"
@@ -108,7 +117,7 @@ export function TopBar({ signOut }: { signOut: () => Promise<void> }) {
 /** Phone: bottom tab bar, everything in thumb reach. */
 export function BottomBar({ user }: { user: HeaderUser }) {
   const isActive = useActive();
-  const tabs = items(user).filter((i) => i.href !== "/my");
+  const tabs = items(user).filter((i) => i.href !== "/my" && i.href !== "/search");
   return (
     <nav
       aria-label="Main"

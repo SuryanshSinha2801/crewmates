@@ -99,3 +99,9 @@ export const IconUser = ({ className = "h-4 w-4" }: P) => (
     <path d="M5 20a7 7 0 0 1 14 0" />
   </svg>
 );
+export const IconSearch = ({ className = "h-6 w-6" }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="11" cy="11" r="6.5" />
+    <path d="m16 16 4.5 4.5" />
+  </svg>
+);
