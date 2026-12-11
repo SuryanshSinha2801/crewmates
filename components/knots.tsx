@@ -1,22 +1,25 @@
 // Brand mark and the small dot meter used for skill matches and team size.
 
+import Image from "next/image";
+import appLogo from "@/assets/logo-small-round.png";
+import fullLogo from "@/assets/Crewmates_ Find, Join, Build.png";
+
 export function LogoMark({ size = 28, className = "" }: { size?: number; className?: string }) {
-  // Three people around one table: a crew.
-  return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden className={className}>
-      <rect width="32" height="32" rx="9" fill="currentColor" />
-      <circle cx="16" cy="9.5" r="3" fill="var(--ivory)" />
-      <circle cx="9.5" cy="20.5" r="3" fill="var(--rose)" />
-      <circle cx="22.5" cy="20.5" r="3" fill="var(--sand)" />
-    </svg>
-  );
+  return <Image src={appLogo} alt="" aria-hidden width={size} height={size} className={`rounded-full object-cover ${className}`} />;
 }
 
 export function Wordmark({ light = false }: { light?: boolean }) {
   return (
-    <span className={`inline-flex items-center gap-2.5 ${light ? "text-ivory" : "text-oxblood"}`}>
-      <LogoMark size={28} className={light ? "text-wine" : "text-oxblood"} />
-      <span className="text-[1.3rem] font-semibold tracking-[-0.04em]">crewmates</span>
+    <span className={`inline-flex h-12 w-48 overflow-hidden rounded-xl bg-ivory ${light ? "ring-1 ring-ivory/20" : ""}`}>
+      <Image
+        src={fullLogo}
+        alt=""
+        aria-hidden
+        width={1536}
+        height={1024}
+        sizes="192px"
+        className="h-full w-full object-cover"
+      />
     </span>
   );
 }

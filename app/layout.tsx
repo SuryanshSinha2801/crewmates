@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Instrument_Sans } from "next/font/google";
+import appLogo from "@/assets/logo-small-round.png";
 import { getHeaderUser } from "@/lib/api/queries";
 import { signOut } from "@/lib/api/actions";
 import { BottomBar, SideNav, TopBar } from "@/components/nav";
@@ -11,6 +12,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: "Crewmates · Find your crew.",
   description: "Find VIT projects to join and teammates to build with.",
+  icons: { apple: appLogo.src },
 };
 
 export const viewport: Viewport = {
