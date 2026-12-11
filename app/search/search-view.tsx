@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { CATEGORIES } from "@/lib/api";
 import { CoverDot, toneFor } from "@/components/cover";
-import { Avatar } from "@/components/avatar";
 import { IconSearch } from "@/components/icons";
 import { inputClass } from "@/components/ui";
 
@@ -20,7 +19,6 @@ export type SearchItem = {
   matched: string[];
   relation: "open" | "yours" | "team";
 };
-export type SearchPerson = { id: string; name: string; projects: number };
 
 const RELATION: Record<SearchItem["relation"], string | null> = { open: null, yours: "Your project", team: "Your team" };
 
@@ -41,7 +39,7 @@ function score(item: SearchItem, words: string[]) {
   return total + item.matched.length * 0.1;
 }
 
-export function SearchView({ items, people, initialQuery }: { items: SearchItem[]; people: SearchPerson[]; initialQuery: string }) {
+export function SearchView({ items, initialQuery }: { items: SearchItem[]; initialQuery: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState<string | null>(null);
@@ -69,11 +67,6 @@ export function SearchView({ items, people, initialQuery }: { items: SearchItem[
       .map((r) => r.i);
   }, [items, words, category, active]);
 
-  const matchedPeople = useMemo(
-    () => (words.length ? people.filter((p) => words.every((w) => norm(p.name).includes(w))).slice(0, 8) : []),
-    [people, words],
-  );
-
   const present = CATEGORIES.filter((c) => items.some((i) => i.category === c));
 
   return (
@@ -81,7 +74,7 @@ export function SearchView({ items, people, initialQuery }: { items: SearchItem[
       <h1 className="sr-only">Search</h1>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="sticky top-14 z-30 -mx-4 bg-ivory/90 px-4 pt-2 pb-3 backdrop-blur-md md:top-0 md:mx-0 md:px-0">
         <label htmlFor="q" className="mb-1.5 block text-sm font-semibold text-charcoal">
-          Search projects, skills and people
+          Search projects and skills
         </label>
         <div className="relative">
           <span className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-muted">
@@ -96,7 +89,7 @@ export function SearchView({ items, people, initialQuery }: { items: SearchItem[
             enterKeyHint="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Try “React”, “hackathon” or a name"
+            placeholder="Try “React” or “hackathon”"
             className={`${inputClass} rounded-2xl py-3.5 pl-12 text-base`}
           />
           {query && (
@@ -140,31 +133,10 @@ export function SearchView({ items, people, initialQuery }: { items: SearchItem[
       <p aria-live="polite" className="mt-4 text-sm text-muted">
         {!active
           ? `Search ${items.length} ${items.length === 1 ? "project" : "projects"} by title, skill, category or who posted it.`
-          : results.length === 0 && matchedPeople.length === 0
+          : results.length === 0
             ? "Nothing matches that. Try a shorter word or another category."
-            : `${results.length} ${results.length === 1 ? "project" : "projects"}${matchedPeople.length ? `, ${matchedPeople.length} ${matchedPeople.length === 1 ? "person" : "people"}` : ""}`}
+            : `${results.length} ${results.length === 1 ? "project" : "projects"}`}
       </p>
-
-      {matchedPeople.length > 0 && (
-        <section aria-label="People" className="mt-5">
-          <h2 className="mb-2 text-xs font-semibold tracking-[0.15em] text-muted uppercase">People</h2>
-          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
-            {matchedPeople.map((p) => (
-              <li key={p.id}>
-                <Link href={`/profile/${p.id}`} className="flex items-center gap-3 px-4 py-3 transition hover:bg-sand/40">
-                  <Avatar name={p.name} url={null} size={40} />
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold text-charcoal">{p.name}</span>
-                    <span className="block text-xs text-muted">
-                      {p.projects} open {p.projects === 1 ? "project" : "projects"}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
       {results.length > 0 && (
         <section aria-label="Projects" className="mt-6">
