@@ -3,16 +3,21 @@
 import { redirect } from "next/navigation";
 import * as api from "@/lib/api/actions";
 import type { ActionResult, ProjectStatus } from "@/lib/api";
+import { errorQuery } from "@/components/format";
 
 // Form adapters for the project page. Each calls the API and returns to the project page,
-// with ?error= when something went wrong.
+// with ?error= (and ?field=) when something went wrong.
 
-function back(projectId: string, result: ActionResult) {
-  redirect(`/projects/${projectId}${result.ok ? "" : `?error=${encodeURIComponent(result.error.message)}`}`);
+function back(projectId: string, result: ActionResult, ok = "") {
+  if (!result.ok) {
+    if (result.error.code === "NOT_SIGNED_IN") redirect("/login");
+    redirect(`/projects/${projectId}?${errorQuery(result.error.message, result.error.field)}`);
+  }
+  redirect(`/projects/${projectId}${ok}`);
 }
 
 export async function requestToJoin(projectId: string, form: FormData) {
-  back(projectId, await api.requestToJoin(projectId, String(form.get("message") ?? "")));
+  back(projectId, await api.requestToJoin(projectId, String(form.get("message") ?? "")), "?sent=1");
 }
 
 export async function cancelRequest(projectId: string) {
@@ -24,7 +29,9 @@ export async function respondToRequest(projectId: string, requestId: string, acc
 }
 
 export async function leaveProject(projectId: string) {
-  back(projectId, await api.leaveProject(projectId));
+  const result = await api.leaveProject(projectId);
+  if (!result.ok) back(projectId, result);
+  redirect("/my");
 }
 
 export async function removeMember(projectId: string, userId: string) {

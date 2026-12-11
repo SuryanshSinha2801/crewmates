@@ -1,27 +1,36 @@
-// Read-only tag list. Tags in `highlight` are shown as matches.
+import { IconCheck } from "./icons";
+
+// Read-only tag list. Tags in `highlight` are shown as matches (filled + ✓, never colour alone).
 export function Tags({
   items,
   highlight = [],
+  onDark = false,
+  matchLabel = "match",
 }: {
   items: string[];
   highlight?: string[];
+  onDark?: boolean;
+  matchLabel?: string;
 }) {
-  if (items.length === 0) return <span className="text-sm text-slate-400">None yet</span>;
+  if (items.length === 0) return <span className={`text-sm ${onDark ? "text-sand" : "text-muted"}`}>None yet</span>;
+  // Matches first so the eye lands on them.
+  const sorted = [...items].sort((a, b) => Number(highlight.includes(b)) - Number(highlight.includes(a)));
   return (
     <ul className="flex flex-wrap gap-1.5">
-      {items.map((t) => {
+      {sorted.map((t) => {
         const hit = highlight.includes(t);
+        const cls = onDark
+          ? hit
+            ? "bg-ivory text-oxblood border-ivory font-medium"
+            : "border-ivory/35 text-ivory"
+          : hit
+            ? "bg-oxblood text-ivory border-oxblood font-medium"
+            : "border-line text-charcoal bg-paper/60";
         return (
-          <li
-            key={t}
-            className={
-              hit
-                ? "rounded-full border border-emerald-300 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-800"
-                : "rounded-full border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-xs text-slate-700"
-            }
-          >
-            {hit && <span aria-hidden>✓ </span>}
+          <li key={t} className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs ${cls}`}>
+            {hit && <IconCheck />}
             {t}
+            {hit && <span className="sr-only"> ({matchLabel})</span>}
           </li>
         );
       })}
@@ -51,7 +60,7 @@ export function TagPicker({
             defaultChecked={selected.includes(opt)}
             className="peer sr-only"
           />
-          <span className="inline-block rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 transition select-none peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-indigo-400 hover:border-indigo-400">
+          <span className="inline-flex min-h-9 items-center gap-1 rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm text-charcoal transition select-none peer-checked:border-oxblood peer-checked:bg-oxblood peer-checked:text-ivory peer-checked:before:content-['✓'] peer-checked:before:text-xs peer-focus-visible:ring-4 peer-focus-visible:ring-wine/30 hover:border-wine active:scale-95">
             {opt}
           </span>
         </label>
