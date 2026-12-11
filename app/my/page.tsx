@@ -1,86 +1,113 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { getMyProjects, requireViewer } from "@/lib/api/queries";
-import { Card, PageShell, StatusBadge, buttonClass } from "@/components/ui";
+import { CoverDot } from "@/components/cover";
+import { IconArrow, IconCreate } from "@/components/icons";
+import { Card, EmptyState, PageHeader, PageShell, SectionTitle, StatusBadge, buttonClass } from "@/components/ui";
 
-export const metadata: Metadata = { title: "My projects · Crewmates" };
+export const metadata: Metadata = { title: "Activity · Crewmates" };
+
+function Row({ href, id, title, category, children }: { href: string; id: string; title: string; category?: string; children: ReactNode }) {
+  return (
+    <li>
+      <Link href={href} className="group flex items-center gap-3 rounded-2xl px-2 py-2.5 transition hover:bg-sand/60">
+        {category ? (
+          <CoverDot id={id} category={category} title={title} size={44} />
+        ) : (
+          <span className="h-11 w-11 shrink-0 rounded-2xl bg-sand" aria-hidden />
+        )}
+        <span className="min-w-0 flex-1 truncate font-semibold text-charcoal">{title}</span>
+        <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">{children}</span>
+        <IconArrow className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-1" />
+      </Link>
+    </li>
+  );
+}
 
 export default async function MyProjectsPage() {
   await requireViewer();
-  const { owned, joined, requests: sent } = await getMyProjects();
+  const { owned, joined, requests } = await getMyProjects();
+  const newRequests = owned.reduce((n, p) => n + p.pending_requests, 0);
 
   return (
-    <PageShell>
-      <h1 className="mb-6 text-2xl font-bold text-slate-900">My projects</h1>
-      <div className="grid gap-6 md:grid-cols-2">
+    <PageShell width="md">
+      <PageHeader
+        eyebrow="Activity"
+        title="My projects"
+        action={
+          <Link href="/projects/new" className={buttonClass}>
+            <IconCreate className="h-5 w-5" /> Post a project
+          </Link>
+        }
+      >
+        {newRequests > 0
+          ? `You have ${newRequests} new join request${newRequests === 1 ? "" : "s"} waiting.`
+          : "Your posts, your teams and the requests you've sent."}
+      </PageHeader>
+
+      <div className="grid gap-5 md:grid-cols-2">
         <Card className="md:col-span-2">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="font-semibold text-slate-900">Projects I posted</h2>
-            <Link href="/projects/new" className={buttonClass}>
-              Post a project
-            </Link>
-          </div>
-          {owned && owned.length > 0 ? (
-            <ul className="divide-y divide-slate-100">
-              {owned.map((p) => {
-                const pending = p.pending_requests;
-                return (
-                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
-                    <Link href={`/projects/${p.id}`} className="font-medium text-indigo-700 hover:underline">
-                      {p.title}
-                    </Link>
-                    <div className="flex items-center gap-2">
-                      {pending > 0 && (
-                        <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
-                          {pending} new request{pending > 1 ? "s" : ""}
-                        </span>
-                      )}
-                      <StatusBadge status={p.status} />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="text-sm text-slate-500">You haven&apos;t posted a project yet.</p>
-          )}
-        </Card>
-
-        <Card>
-          <h2 className="mb-3 font-semibold text-slate-900">Teams I&apos;m on</h2>
-          {joined && joined.length > 0 ? (
-            <ul className="divide-y divide-slate-100">
-              {joined.map((p) => (
-                <li key={p.id} className="flex items-center justify-between gap-2 py-3">
-                  <Link href={`/projects/${p.id}`} className="font-medium text-indigo-700 hover:underline">
-                    {p.title}
-                  </Link>
+          <SectionTitle count={owned.length || undefined}>Projects I posted</SectionTitle>
+          {owned.length > 0 ? (
+            <ul className="-mx-2">
+              {owned.map((p) => (
+                <Row key={p.id} href={`/projects/${p.id}`} id={p.id} title={p.title} category={p.category}>
+                  {p.pending_requests > 0 && (
+                    <span className="rounded-full bg-wine px-2.5 py-1 text-[11px] font-semibold text-paper">
+                      {p.pending_requests} new request{p.pending_requests > 1 ? "s" : ""}
+                    </span>
+                  )}
                   <StatusBadge status={p.status} />
-                </li>
+                </Row>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-500">
-              Not on a team yet. <Link href="/" className="text-indigo-700 hover:underline">Browse the feed</Link>.
-            </p>
+            <EmptyState
+              title="No projects yet"
+              action={
+                <Link href="/projects/new" className={buttonClass}>
+                  <IconCreate className="h-5 w-5" /> Post a project
+                </Link>
+              }
+            >
+              Got an idea? Post it and build a team for it.
+            </EmptyState>
           )}
         </Card>
 
         <Card>
-          <h2 className="mb-3 font-semibold text-slate-900">My join requests</h2>
-          {sent && sent.length > 0 ? (
-            <ul className="divide-y divide-slate-100">
-              {sent.map((r) => (
-                <li key={r.id} className="flex items-center justify-between gap-2 py-3">
-                  <Link href={`/projects/${r.project.id}`} className="font-medium text-indigo-700 hover:underline">
-                    {r.project.title}
-                  </Link>
-                  <StatusBadge status={r.status} />
-                </li>
+          <SectionTitle count={joined.length || undefined}>Teams I&apos;m on</SectionTitle>
+          {joined.length > 0 ? (
+            <ul className="-mx-2">
+              {joined.map((p) => (
+                <Row key={p.id} href={`/projects/${p.id}`} id={p.id} title={p.title} category={p.category}>
+                  <StatusBadge status={p.status} />
+                </Row>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-slate-500">No open requests.</p>
+            <EmptyState title="Not on a team yet">
+              <Link href="/explore" className="font-semibold text-oxblood underline underline-offset-4">
+                Explore projects
+              </Link>{" "}
+              to find one that needs your skills.
+            </EmptyState>
+          )}
+        </Card>
+
+        <Card>
+          <SectionTitle count={requests.length || undefined}>My join requests</SectionTitle>
+          {requests.length > 0 ? (
+            <ul className="-mx-2">
+              {requests.map((r) => (
+                <Row key={r.id} href={`/projects/${r.project.id}`} id={r.project.id} title={r.project.title}>
+                  <StatusBadge status={r.status} />
+                </Row>
+              ))}
+            </ul>
+          ) : (
+            <EmptyState title="No open requests">Requests you send show up here until they&apos;re answered.</EmptyState>
           )}
         </Card>
       </div>

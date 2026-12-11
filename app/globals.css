@@ -1,19 +1,390 @@
 @import "tailwindcss";
 
+/* ───────────────────────── Crewmates design tokens ─────────────────────────
+   Base palette: oxblood #542332, muted wine #A44A56, warm sand #E8D9C5,
+   ivory #F6F1E9, charcoal #252322. Extended with deeper and lighter steps so
+   the whole range gets used: every project category owns one tone, and that
+   tone follows the project everywhere (tiles, profile grid, chats). */
+
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --ink: #160d0f;
+  --oxblood-950: #22101a;
+  --oxblood-900: #2e1520;
+  --oxblood-800: #3d1a27;
+  --oxblood: #542332;
+  --wine-700: #7e3542;
+  --wine: #a44a56;
+  --rose: #d6a1a6;
+  --sand-deep: #c9b193;
+  --sand: #e8d9c5;
+  --ivory: #f6f1e9;
+  --paper: #fbf8f3;
+  --charcoal: #252322;
+  --muted: #625955; /* 5.3:1 on ivory */
+  --line: #e3d6c4;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-ink: var(--ink);
+  --color-oxblood-950: var(--oxblood-950);
+  --color-oxblood-900: var(--oxblood-900);
+  --color-oxblood-800: var(--oxblood-800);
+  --color-oxblood: var(--oxblood);
+  --color-wine-700: var(--wine-700);
+  --color-wine: var(--wine);
+  --color-rose: var(--rose);
+  --color-sand-deep: var(--sand-deep);
+  --color-sand: var(--sand);
+  --color-ivory: var(--ivory);
+  --color-paper: var(--paper);
+  --color-charcoal: var(--charcoal);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
 }
 
+html {
+  background: var(--ivory);
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  background: var(--ivory);
+  color: var(--charcoal);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+::selection {
+  background: var(--oxblood);
+  color: var(--ivory);
+}
+
+:focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Masonry for Explore: tiles flow into balanced columns. */
+.masonry {
+  columns: 2;
+  column-gap: 10px;
+}
+.masonry > * {
+  break-inside: avoid;
+  margin-bottom: 10px;
+}
+@media (min-width: 768px) {
+  .masonry {
+    columns: 3;
+    column-gap: 16px;
+  }
+  .masonry > * {
+    margin-bottom: 16px;
+  }
+}
+
+/* ───────────── Scroll reveals (CSS scroll-driven, no JS) ───────────── */
+@supports (animation-timeline: view()) {
+  [data-reveal] {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+  [data-reveal="zoom"] {
+    animation-name: zoom-in;
+  }
+  /* Cover art drifts slightly as you scroll past: subtle depth. */
+  .cover-art {
+    animation: drift linear both;
+    animation-timeline: view();
+  }
+  /* Profile cover parallax */
+  .scroll-fade {
+    animation: fade-out linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 320px;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateY(-6%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(6%) rotate(4deg);
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0.3;
+    transform: translateY(60px);
+  }
+}
+
+.enter {
+  opacity: 0;
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+}
+
+/* Login collage columns drift in opposite directions */
+.collage-up {
+  animation: collage-up 50s linear infinite;
+}
+.collage-down {
+  animation: collage-down 50s linear infinite;
+}
+@keyframes collage-up {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@keyframes collage-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, var(--sand) 0%, #f0e6d8 50%, var(--sand) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+  border-radius: 12px;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: max(0.25rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .enter {
+    opacity: 1;
+  }
+}
+
+/* ───────────── Living covers ───────────── */
+.blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(28px);
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+.blob-still {
+  animation: none !important;
+}
+@keyframes float-0 {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(22%, 14%) scale(1.18); }
+  100% { transform: translate(-12%, 24%) scale(0.92); }
+}
+@keyframes float-1 {
+  0% { transform: translate(0, 0) scale(1.1); }
+  50% { transform: translate(-26%, -10%) scale(0.9); }
+  100% { transform: translate(10%, -22%) scale(1.2); }
+}
+@keyframes float-2 {
+  0% { transform: translate(0, 0) scale(0.95); }
+  50% { transform: translate(18%, -24%) scale(1.15); }
+  100% { transform: translate(-20%, -6%) scale(1); }
+}
+
+/* Film grain */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Light sweep: follows the pointer on tilt cards, sweeps once on hover otherwise */
+.shine {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, -40%),
+    rgb(255 255 255 / 0.22),
+    transparent 45%
+  );
+  opacity: var(--shine, 0);
+  transition: opacity 0.3s;
+}
+
+/* Tilt (set by the Tilt component through CSS variables) */
+.tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--s, 1));
+  transition: transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.tilt[data-active] {
+  transition-duration: 0.08s;
+  --shine: 1;
+}
+
+/* Covers settle into place as they scroll in */
+@supports (animation-timeline: view()) {
+  .cover-zoom {
+    animation: cover-zoom linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  /* Carousel: the card in the middle grows, neighbours shrink */
+  .snap-card {
+    animation: snap-focus linear both;
+    animation-timeline: view(inline);
+  }
+}
+@keyframes cover-zoom {
+  from {
+    transform: scale(0.9);
+    border-radius: 48px;
+    filter: saturate(0.6);
+  }
+  to {
+    transform: none;
+    border-radius: 0;
+    filter: none;
+  }
+}
+@keyframes snap-focus {
+  0%,
+  100% {
+    transform: scale(0.88);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Rotating gradient ring (team circles, profile avatar) */
+.ring-spin {
+  position: relative;
+  isolation: isolate;
+}
+.ring-spin::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 9999px;
+  background: conic-gradient(from var(--a, 0deg), var(--oxblood), var(--wine), var(--rose), var(--sand), var(--oxblood));
+  animation: spin 6s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Page transition (app/template.tsx re-mounts on every navigation) */
+.page-in {
+  animation: page-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Kinetic type: each word rises out of a mask */
+.word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.08em;
+}
+.word > span {
+  display: inline-block;
+  transform: translateY(105%);
+  animation: word-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+@keyframes word-up {
+  to {
+    transform: none;
+  }
+}
+
+/* Tap feedback on the active tab */
+@keyframes pop {
+  0% { transform: scale(0.8); }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.pop {
+  animation: pop 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word > span {
+    transform: none;
+  }
+  .tilt {
+    transform: none !important;
+  }
 }

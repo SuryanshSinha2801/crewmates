@@ -12,8 +12,8 @@ const REPO_ISSUES = "https://github.com/SuryanshSinha2801/crewmates/issues";
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold text-slate-900">{title}</h2>
-      <div className="space-y-3 text-slate-700">{children}</div>
+      <h2 className="text-xl font-semibold text-charcoal">{title}</h2>
+      <div className="space-y-3 text-charcoal/85">{children}</div>
     </section>
   );
 }
@@ -23,12 +23,12 @@ export default function PrivacyPage() {
     <div className="flex min-h-full flex-1 flex-col">
       <main className="mx-auto w-full max-w-3xl flex-1 space-y-10 px-4 py-12">
         <div>
-          <Link href="/" className="text-sm text-indigo-700 hover:underline">
+          <Link href="/" className="text-sm text-oxblood hover:underline">
             ← Back to Crewmates
           </Link>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">Privacy policy</h1>
-          <p className="mt-2 text-sm text-slate-500">Last updated: 11 December 2026</p>
-          <p className="mt-4 text-slate-700">
+          <h1 className="mt-4 text-3xl font-bold tracking-tight text-charcoal">Privacy policy</h1>
+          <p className="mt-2 text-sm text-muted">Last updated: 11 December 2026</p>
+          <p className="mt-4 text-charcoal/85">
             Crewmates is a student project built for an internal hackathon at VIT. It helps VIT students find
             teammates and projects. This page explains what information we collect, why, who can see it, and how to
             have it removed.
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
             <li>You can leave any team you joined, or cancel a pending request.</li>
             <li>
               To delete your whole account and everything linked to it, open a request on our{" "}
-              <a href={REPO_ISSUES} className="text-indigo-700 underline">
+              <a href={REPO_ISSUES} className="text-oxblood underline">
                 GitHub issues page
               </a>{" "}
               (don&apos;t include personal details there; we&apos;ll follow up). We keep your information only
@@ -112,14 +112,14 @@ export default function PrivacyPage() {
           <p>
             If this policy changes, we&apos;ll update this page and the date above. For questions, contact the
             Crewmates team through our{" "}
-            <a href={REPO_ISSUES} className="text-indigo-700 underline">
+            <a href={REPO_ISSUES} className="text-oxblood underline">
               GitHub issues page
             </a>
             .
           </p>
         </Section>
       </main>
-      <SiteFooter />
+      <SiteFooter tone="light" />
     </div>
   );
 }
