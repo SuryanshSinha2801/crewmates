@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { sendMessage, subscribeToMessages } from "@/lib/api/client";
 import { LIMITS, type Message } from "@/lib/api";
@@ -89,7 +90,18 @@ export function Chat({
                 }`}
               >
                 {!mine && !grouped && (
-                  <p className="mb-0.5 text-xs font-semibold text-wine">{names[m.sender_id] ?? "Former member"}</p>
+                  <p className="mb-0.5 text-xs font-semibold text-wine">
+                    {names[m.sender_id] ? (
+                      <Link
+                        href={`/profile/${m.sender_id}`}
+                        className="rounded-sm underline-offset-2 hover:underline focus-visible:underline"
+                      >
+                        {names[m.sender_id]}
+                      </Link>
+                    ) : (
+                      "Former member"
+                    )}
+                  </p>
                 )}
                 <p className="break-words whitespace-pre-wrap">{m.body}</p>
                 <p className={`mt-1 text-right text-[10px] ${mine ? "text-rose" : "text-muted"}`}>
